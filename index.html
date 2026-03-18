@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Heritage Trust Bank">
+<title>Heritage Trust Bank – Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gd:#0d3d2b;--gm:#145a3c;--gb:#1a7a50;--ga:#22c97a;--gold:#c9a84c;--goldl:#e8c96a;--bg:#0a1628;--bgc:#0f2237;--bgc2:#132840;--tp:#f0f4f8;--ts:#8ba3bc;--tm:#4a6580;--bdr:rgba(255,255,255,0.07);--r:16px;--rs:10px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tp);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* LOGIN */
+#loginScreen{background:linear-gradient(160deg,#071a2e 0%,#0d3d2b 50%,#071a2e 100%);align-items:center;justify-content:center;padding:40px 24px;position:relative;overflow:hidden;}
+#loginScreen::before{content:'';position:absolute;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(34,201,122,.12) 0%,transparent 70%);pointer-events:none;}
+#loginScreen::after{content:'';position:absolute;bottom:-150px;right:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);pointer-events:none;}
+.lbox{width:100%;max-width:420px;background:rgba(15,34,55,.9);border:1px solid rgba(34,201,122,.15);border-radius:24px;padding:40px 32px;backdrop-filter:blur(20px);box-shadow:0 24px 80px rgba(0,0,0,.5);position:relative;z-index:1;}
+.llogo{text-align:center;margin-bottom:28px;}
+.lbadge{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--gm),var(--gd));border:1px solid rgba(34,201,122,.3);border-radius:14px;padding:12px 20px;margin-bottom:14px;}
+.lshield{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--goldl));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.lbname span:first-child{display:block;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--goldl);line-height:1.1;}
+.lbname span:last-child{display:block;font-size:10px;color:var(--ga);letter-spacing:1.5px;text-transform:uppercase;}
+.ltitle{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;text-align:center;margin-bottom:5px;}
+.lsub{text-align:center;font-size:13px;color:var(--ts);margin-bottom:26px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:11px;font-weight:500;color:var(--ts);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase;}
+.fg input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:var(--rs);padding:14px 16px;color:var(--tp);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.fg input:focus{border-color:var(--ga);box-shadow:0 0 0 3px rgba(34,201,122,.1);}
+.fg input::placeholder{color:var(--tm);}
+.btnp{width:100%;padding:15px;background:linear-gradient(135deg,var(--gb),var(--ga));color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;border:none;border-radius:var(--rs);cursor:pointer;transition:opacity .2s,transform .1s;box-shadow:0 4px 20px rgba(34,201,122,.3);}
+.btnp:active{transform:scale(.98);opacity:.9;}
+.lfooter{text-align:center;margin-top:18px;font-size:12px;color:var(--tm);}
+.lfooter a{color:var(--ga);text-decoration:none;}
+.lsecurity{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;font-size:11px;color:var(--tm);}
+
+/* APP */
+#appScreen{background:var(--bg);}
+.ahdr{background:linear-gradient(180deg,rgba(13,61,43,.97) 0%,rgba(10,22,40,0) 100%);padding:52px 20px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.hlogo{display:flex;align-items:center;gap:8px;}
+.hshield{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--goldl));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.hlogo span{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--goldl);}
+.hacts{display:flex;gap:10px;align-items:center;}
+.ibtn{width:38px;height:38px;background:rgba(255,255,255,.07);border:1px solid var(--bdr);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;position:relative;transition:background .2s;}
+.ibtn:active{background:rgba(255,255,255,.14);}
+.ndot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--ga);border-radius:50%;border:1.5px solid var(--bg);}
+
+.amain{flex:1;overflow-y:auto;padding:0 0 100px;-webkit-overflow-scrolling:touch;}
+.amain::-webkit-scrollbar{display:none;}
+
+/* BALANCE CARD */
+.bcard{margin:0 16px 22px;background:linear-gradient(135deg,#1a5c3a 0%,#0d3d2b 60%,#0a2d20 100%);border-radius:20px;padding:24px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4);border:1px solid rgba(34,201,122,.15);}
+.bcard::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(34,201,122,.15) 0%,transparent 70%);pointer-events:none;}
+.btop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.blbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:500;}
+.beye{cursor:pointer;font-size:18px;opacity:.7;}
+.bamt{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#fff;margin-bottom:4px;letter-spacing:-1px;}
+.binfo{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:18px;}
+.bfund{position:absolute;top:24px;right:24px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;gap:5px;backdrop-filter:blur(10px);transition:background .2s;}
+.bfund:active{background:rgba(255,255,255,.25);}
+.bcrypto{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;}
+.bci{text-align:center;}
+.bci .cn{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:1px;margin-bottom:3px;}
+.bci .cv{font-size:13px;font-weight:600;color:#fff;}
+.bci .cu{font-size:10px;color:rgba(255,255,255,.4);}
+
+/* SECTION */
+.stitle{padding:0 20px 10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--tm);font-weight:600;}
+
+/* QUICK ACTIONS */
+.qarow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px;margin-bottom:24px;}
+.qai{background:var(--bgc);border:1px solid var(--bdr);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.qai:active{transform:scale(.95);background:var(--bgc2);}
+.qaico{font-size:22px;margin-bottom:6px;}
+.qalbl{font-size:11px;color:var(--ts);font-weight:500;}
+
+/* SEND GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px;margin-bottom:24px;}
+.scard{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:8px;}
+.scard:active{transform:scale(.97);border-color:var(--ga);}
+.sico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.scard h4{font-size:14px;font-weight:600;}
+.scard p{font-size:12px;color:var(--ts);}
+
+/* ACCOUNT DETAILS */
+.adcard{margin:0 16px 24px;background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;}
+.adhdr{background:linear-gradient(135deg,var(--gm),var(--gd));padding:14px 18px;display:flex;justify-content:space-between;align-items:center;}
+.adhdr h3{font-size:14px;font-weight:600;}
+.adbadge{background:rgba(34,201,122,.2);border:1px solid rgba(34,201,122,.3);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--ga);font-weight:600;}
+.adr{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--bdr);}
+.adr:last-child{border-bottom:none;}
+.adk{font-size:12px;color:var(--ts);}
+.adv{font-size:13px;font-weight:500;}
+.cpybtn{background:rgba(34,201,122,.1);border:none;border-radius:6px;padding:3px 8px;font-size:11px;color:var(--ga);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.cpybtn:active{background:rgba(34,201,122,.2);}
+
+/* TRANSACTIONS */
+.txsec{padding:0 16px 24px;}
+.txhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.txhdr h3{font-size:16px;font-weight:600;}
+.txhdr a{font-size:12px;color:var(--ga);cursor:pointer;}
+.txi{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--bdr);}
+.txi:last-child{border-bottom:none;}
+.txav{width:42px;height:42px;border-radius:12px;background:var(--bgc2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.txinfo{flex:1;}
+.txinfo h4{font-size:14px;font-weight:500;margin-bottom:2px;}
+.txinfo span{font-size:12px;color:var(--ts);}
+.txamt{font-size:15px;font-weight:600;white-space:nowrap;}
+.txamt.credit{color:var(--ga);}
+.txamt.debit{color:#ff6b6b;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,22,40,.97);backdrop-filter:blur(20px);border-top:1px solid var(--bdr);display:flex;padding:10px 0 28px;z-index:100;}
+.nitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 0;color:var(--tm);transition:color .2s;}
+.nitem.active{color:var(--ga);}
+.nico{font-size:20px;}
+.nlbl{font-size:10px;font-weight:500;}
+.ncbtn{width:50px;height:50px;background:linear-gradient(135deg,var(--gb),var(--ga));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;box-shadow:0 4px 20px rgba(34,201,122,.4);margin-top:-12px;}
+
+/* MODALS */
+.mover{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.mover.open{display:flex;}
+.msheet{width:100%;max-width:480px;background:var(--bgc);border-radius:24px 24px 0 0;padding:0 0 44px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bdr);border-bottom:none;animation:slideUp .3s ease;}
+.msheet::-webkit-scrollbar{display:none;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhandle{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:12px auto 0;}
+.mhdr{padding:18px 22px 0;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.mhdr h2{font-size:18px;font-weight:600;}
+.mcls{width:32px;height:32px;background:rgba(255,255,255,.08);border:none;border-radius:50%;color:var(--tp);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mbody{padding:0 22px;}
+.mfg{margin-bottom:16px;}
+.mfg label{display:block;font-size:11px;font-weight:500;color:var(--ts);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase;}
+.mfg input,.mfg select,.mfg textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:var(--rs);padding:13px 14px;color:var(--tp);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.mfg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238ba3bc' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.mfg input:focus,.mfg select:focus,.mfg textarea:focus{border-color:var(--ga);box-shadow:0 0 0 3px rgba(34,201,122,.1);}
+.mfg input::placeholder,.mfg textarea::placeholder{color:var(--tm);}
+.mfg textarea{resize:none;height:72px;}
+.aiwrap{position:relative;}
+.aicur{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ts);font-size:15px;font-weight:600;}
+.aiwrap input{padding-left:34px;}
+.mbtn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gb),var(--ga));color:#fff;border:none;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;box-shadow:0 4px 20px rgba(34,201,122,.3);transition:opacity .2s,transform .1s;}
+.mbtn:active{transform:scale(.98);opacity:.9;}
+.mbtn.danger{background:linear-gradient(135deg,#c0392b,#e74c3c);box-shadow:0 4px 20px rgba(231,76,60,.3);}
+.mbtn.ghost{background:rgba(255,255,255,.06);box-shadow:none;color:var(--ts);}
+
+/* STEP FLOW (Amex-style) */
+.stepflow{display:flex;gap:0;margin-bottom:22px;}
+.step{flex:1;text-align:center;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:rgba(255,255,255,.08);z-index:0;}
+.step.done::after{background:var(--ga);}
+.sdot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.15);background:var(--bgc2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin:0 auto 5px;position:relative;z-index:1;transition:all .3s;}
+.step.active .sdot{border-color:var(--ga);background:var(--ga);color:#fff;}
+.step.done .sdot{border-color:var(--ga);background:var(--ga);color:#fff;}
+.slbl{font-size:10px;color:var(--tm);}
+.step.active .slbl,.step.done .slbl{color:var(--ga);}
+
+.steppanel{display:none;}
+.steppanel.active{display:block;}
+
+.reviewrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr);}
+.reviewrow:last-child{border-bottom:none;}
+.rrk{font-size:13px;color:var(--ts);}
+.rrv{font-size:13px;font-weight:500;}
+
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0;}
+.pkey{background:var(--bgc2);border:1px solid var(--bdr);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-size:18px;font-weight:600;transition:all .15s;}
+.pkey:active{background:rgba(34,201,122,.15);border-color:var(--ga);}
+.pkey.del{font-size:14px;color:var(--ts);}
+.pindisp{display:flex;gap:12px;justify-content:center;margin:12px 0 6px;}
+.pdot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bdr);transition:background .2s;}
+.pdot.filled{background:var(--ga);border-color:var(--ga);}
+.pinlbl{text-align:center;font-size:13px;color:var(--ts);margin-bottom:16px;}
+.pinerr{text-align:center;font-size:13px;color:#e74c3c;margin-top:8px;display:none;}
+
+/* RECEIPT */
+.receipt{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:14px;padding:20px;margin-bottom:16px;}
+.receipt-header{text-align:center;margin-bottom:16px;padding-bottom:16px;border-bottom:1px dashed rgba(255,255,255,.1);}
+.receipt-header .rbank{font-family:'Playfair Display',serif;font-size:16px;color:var(--goldl);margin-bottom:4px;}
+.receipt-header .rtitle{font-size:13px;color:var(--ts);}
+.receipt-header .ramt{font-size:28px;font-weight:700;color:var(--ga);margin:10px 0 4px;font-family:'Playfair Display',serif;}
+.receipt-header .rstatus{display:inline-flex;align-items:center;gap:5px;background:rgba(34,201,122,.12);border:1px solid rgba(34,201,122,.25);border-radius:20px;padding:3px 12px;font-size:12px;color:var(--ga);}
+.rrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.rrow:last-child{border-bottom:none;}
+.rk{font-size:12px;color:var(--ts);}
+.rv{font-size:12px;font-weight:500;}
+
+/* STATEMENT PRINT PAGE */
+#stmtPrintPage{display:none;padding:16px;}
+.stmtfilter{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:16px;}
+.stmtfilter h3{font-size:15px;font-weight:600;margin-bottom:14px;}
+.daterow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stmtresult{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;display:none;}
+.srhead{padding:16px 18px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;}
+.srsummary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--bdr);margin-bottom:0;}
+.ssbox{background:var(--bgc);padding:14px 16px;}
+.ssbox .ssl{font-size:11px;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.ssbox .ssv{font-size:16px;font-weight:700;}
+
+/* CARDS PAGE */
+.vcard{margin:16px;border-radius:20px;background:linear-gradient(135deg,#1a5c3a,#0a2d20);padding:26px 22px;position:relative;overflow:hidden;border:1px solid rgba(34,201,122,.2);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.vcard::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(34,201,122,.08);}
+.vc-chip{font-size:28px;margin-bottom:18px;}
+.vc-num{font-size:16px;letter-spacing:3px;color:rgba(255,255,255,.8);margin-bottom:18px;font-weight:500;}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end;}
+.vc-name{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.vc-explbl{font-size:10px;color:rgba(255,255,255,.5);}
+.vc-exp{font-size:13px;font-weight:600;}
+.vc-logo{font-size:28px;opacity:.8;}
+
+/* SETTINGS */
+.stsec{margin-bottom:22px;}
+.stsec h3{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--tm);padding:0 20px;margin-bottom:6px;}
+.sti{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;border-bottom:1px solid var(--bdr);transition:background .15s;}
+.sti:active{background:rgba(255,255,255,.03);}
+.sico2{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.sti .sl{flex:1;font-size:14px;}
+.sti .sa{color:var(--tm);font-size:12px;}
+
+/* TOAST */
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(34,201,122,.95);color:#fff;padding:11px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.error{background:rgba(231,76,60,.95);}
+.toast.info{background:rgba(52,152,219,.95);}
+
+/* NOTIF */
+.nfitem{padding:13px 0;border-bottom:1px solid var(--bdr);display:flex;gap:10px;}
+.nfitem:last-child{border-bottom:none;}
+.nfdot{width:8px;height:8px;background:var(--ga);border-radius:50%;margin-top:6px;flex-shrink:0;}
+.nfdot.read{background:var(--tm);}
+.nfitem h4{font-size:13px;font-weight:500;margin-bottom:2px;}
+.nfitem p{font-size:12px;color:var(--ts);}
+.nfitem time{font-size:11px;color:var(--tm);}
+
+@media(min-width:480px){.bnav>*{max-width:80px;}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen" class="screen active">
+  <div class="lbox">
+    <div class="llogo">
+      <div class="lbadge">
+        <div class="lshield">🏛️</div>
+        <div class="lbname">
+          <span>Heritage Trust Bank</span>
+          <span>Your Financial Future</span>
+        </div>
+      </div>
+    </div>
+    <div class="ltitle">Online Banking</div>
+    <div class="lsub">Secure access to your account</div>
+    <div class="fg"><label>Username or Account Number</label><input type="text" id="loginUser" placeholder="Username or account number" autocomplete="username"></div>
+    <div class="fg"><label>Password</label><input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password"></div>
+    <button class="btnp" onclick="doLogin()">Sign In Securely 🔒</button>
+    <div class="lfooter"><a href="#">Forgot Password?</a> &nbsp;·&nbsp; <a href="#">Register</a></div>
+    <div class="lsecurity">🔒 256-bit SSL Encrypted &nbsp;·&nbsp; FDIC Insured</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="appScreen" class="screen">
+  <div class="ahdr">
+    <div class="hlogo"><div class="hshield">🏛️</div><span>Heritage Trust Bank</span></div>
+    <div class="hacts">
+      <div class="ibtn" onclick="openModal('notifModal')">🔔<div class="ndot"></div></div>
+      <div class="ibtn" onclick="showPage('settings')">⚙️</div>
+    </div>
+  </div>
+
+  <div class="amain" id="mainContent">
+
+    <!-- HOME -->
+    <div id="homePage">
+      <div class="bcard">
+        <div class="btop"><div class="blbl">Available Balance</div><div class="beye" onclick="toggleBal()">👁️</div></div>
+        <div class="bamt" id="balDisp"><span>$9,950,000.00</span></div>
+        <div class="binfo">Rebecca Flores &nbsp;·&nbsp; **** 5730</div>
+        <button class="bfund" onclick="openDepositFlow()">＋ Fund</button>
+        <div class="bcrypto">
+          <div class="bci"><div class="cn">₿ BTC</div><div class="cv">0.000000</div><div class="cu">≈ USD 0.00</div></div>
+          <div class="bci"><div class="cn">⟠ ETH</div><div class="cv">0.000000</div><div class="cu">≈ USD 0.00</div></div>
+          <div class="bci"><div class="cn">◈ USDT</div><div class="cv" style="color:var(--ga)">0.00</div><div class="cu">≈ USD 0.00</div></div>
+        </div>
+      </div>
+
+      <div class="stitle">Quick Actions</div>
+      <div class="qarow">
+        <div class="qai" onclick="openTransferFlow()"><div class="qaico">↗️</div><div class="qalbl">Transfer</div></div>
+        <div class="qai" onclick="openWithdrawFlow()"><div class="qaico">💵</div><div class="qalbl">Withdraw</div></div>
+        <div class="qai" onclick="openDepositFlow()"><div class="qaico">➕</div><div class="qalbl">Deposit</div></div>
+        <div class="qai" onclick="showPage('stmtPrint')"><div class="qaico">🖨️</div><div class="qalbl">Statement</div></div>
+      </div>
+
+      <div class="stitle">Send Money</div>
+      <div class="sgrid">
+        <div class="scard" onclick="openTransferFlow('wire')"><div class="sico" style="background:rgba(34,201,122,.12)">🏦</div><h4>Wire Transfer</h4><p>International bank transfer</p></div>
+        <div class="scard" onclick="openTransferFlow('local')"><div class="sico" style="background:rgba(100,108,255,.12)">🏧</div><h4>Local Transfer</h4><p>Domestic bank transfer</p></div>
+        <div class="scard" onclick="openTransferFlow('paypal')"><div class="sico" style="background:rgba(0,112,243,.12)">🅿️</div><h4>PayPal</h4><p>Send via PayPal</p></div>
+        <div class="scard" onclick="openTransferFlow('skrill')"><div class="sico" style="background:rgba(180,0,120,.12)">💳</div><h4>Skrill</h4><p>Send via Skrill</p></div>
+      </div>
+
+      <div class="stitle">Account Details</div>
+      <div class="adcard">
+        <div class="adhdr"><h3>Current Account</h3><div class="adbadge">● Active</div></div>
+        <div class="adr"><span class="adk">Account Name</span><span class="adv">Rebecca Flores</span></div>
+        <div class="adr"><span class="adk">Account Number</span><div style="display:flex;gap:8px;align-items:center"><span class="adv">6985325730</span><button class="cpybtn" onclick="copyText('6985325730')">Copy</button></div></div>
+        <div class="adr"><span class="adk">Sort Code</span><span class="adv">11-05-90</span></div>
+        <div class="adr"><span class="adk">SWIFT / BIC</span><span class="adv">HTBUS33NYC</span></div>
+        <div class="adr"><span class="adk">IBAN</span><div style="display:flex;gap:8px;align-items:center"><span class="adv">US86 6985 3257 3000</span><button class="cpybtn" onclick="copyText('US8669853257300')">Copy</button></div></div>
+        <div class="adr"><span class="adk">Routing Number</span><span class="adv">021000021</span></div>
+        <div class="adr"><span class="adk">Currency</span><span class="adv">USD – US Dollar</span></div>
+      </div>
+
+      <div class="txsec">
+        <div class="txhdr"><h3>Recent Transactions</h3><a onclick="showPage('activity')">View All</a></div>
+        <div id="txList"></div>
+      </div>
+    </div><!-- /homePage -->
+
+    <!-- ACTIVITY -->
+    <div id="activityPage" style="display:none;padding-top:16px;">
+      <div class="stitle" style="padding-top:8px">All Transactions</div>
+      <div style="padding:0 16px" id="allTxList"></div>
+    </div>
+
+    <!-- CARDS -->
+    <div id="cardsPage" style="display:none;padding-top:16px;">
+      <div class="stitle" style="padding-top:8px">Your Cards</div>
+      <div class="vcard">
+        <div class="vc-chip">💳</div>
+        <div class="vc-num">6985  ****  ****  5730</div>
+        <div class="vc-bot">
+          <div><div class="vc-name">Rebecca Flores</div><div><div class="vc-explbl">VALID THRU</div><div class="vc-exp">03/29</div></div></div>
+          <div class="vc-logo">💠</div>
+        </div>
+      </div>
+      <div style="padding:0 16px">
+        <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:12px">
+          <div class="adr" style="padding:11px 0;border-bottom:1px solid var(--bdr)"><span class="adk">Card Status</span><span style="color:var(--ga);font-weight:600;font-size:13px">● Active</span></div>
+          <div class="adr" style="padding:11px 0;border-bottom:1px solid var(--bdr)"><span class="adk">Daily Limit</span><span class="adv">$50,000.00</span></div>
+          <div class="adr" style="padding:11px 0;border-bottom:1px solid var(--bdr)"><span class="adk">Online Payments</span><span style="color:var(--ga);font-weight:600;font-size:13px">Enabled</span></div>
+          <div class="adr" style="padding:11px 0"><span class="adk">International</span><span style="color:var(--ga);font-weight:600;font-size:13px">Enabled</span></div>
+        </div>
+        <button class="mbtn" onclick="showToast('Card details sent to your email')">📧 Email Card Details</button>
+        <button class="mbtn danger" style="margin-top:10px" onclick="showToast('Card temporarily frozen','error')">🔒 Freeze Card</button>
+      </div>
+    </div>
+
+    <!-- STATEMENT PRINT PAGE -->
+    <div id="stmtPrintPage" style="display:none;padding:16px;padding-top:20px;">
+      <div class="stmtfilter">
+        <h3>📋 Print / Download Statement</h3>
+        <div class="daterow">
+          <div class="mfg"><label>From Date</label><input type="date" id="stmtFrom"></div>
+          <div class="mfg"><label>To Date</label><input type="date" id="stmtTo"></div>
+        </div>
+        <div class="mfg" style="margin-bottom:14px"><label>Statement Type</label>
+          <select id="stmtType">
+            <option value="all">All Transactions</option>
+            <option value="credit">Credits Only</option>
+            <option value="debit">Debits Only</option>
+          </select>
+        </div>
+        <button class="mbtn" onclick="generateStatement()">Generate Statement</button>
+      </div>
+      <div class="stmtresult" id="stmtResult">
+        <div class="srhead">
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--goldl)">Heritage Trust Bank</div>
+            <div style="font-size:12px;color:var(--ts)" id="stmtDateRange"></div>
+          </div>
+          <button class="cpybtn" style="padding:7px 14px;font-size:12px" onclick="printStatement()">🖨️ Print / Save PDF</button>
+        </div>
+        <div class="srsummary">
+          <div class="ssbox"><div class="ssl">Total Credits</div><div class="ssv" style="color:var(--ga)" id="stmtTotalC">$0.00</div></div>
+          <div class="ssbox"><div class="ssl">Total Debits</div><div class="ssv" style="color:#ff6b6b" id="stmtTotalD">$0.00</div></div>
+          <div class="ssbox"><div class="ssl">Net</div><div class="ssv" id="stmtNet">$0.00</div></div>
+        </div>
+        <div style="padding:0 16px 8px" id="stmtTxOut"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settingsPage" style="display:none;padding-top:16px;">
+      <div style="padding:0 16px 16px">
+        <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:18px;display:flex;gap:14px;align-items:center">
+          <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gb),var(--ga));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">👩</div>
+          <div><div style="font-size:16px;font-weight:600" id="settingsName">Rebecca Flores</div><div style="font-size:12px;color:var(--ts)">Premium Account Holder</div><div style="font-size:12px;color:var(--ga);margin-top:2px">● Verified Identity</div></div>
+        </div>
+      </div>
+      <div class="stsec">
+        <h3>Account</h3>
+        <div class="sti" onclick="openModal('profileModal')"><div class="sico2" style="background:rgba(34,201,122,.12)">👤</div><span class="sl">Personal Information</span><span class="sa">›</span></div>
+        <div class="sti" onclick="openModal('changePwModal')"><div class="sico2" style="background:rgba(100,108,255,.12)">🔐</div><span class="sl">Security & Password</span><span class="sa">›</span></div>
+        <div class="sti" onclick="showToast('Notification preferences saved')"><div class="sico2" style="background:rgba(255,200,0,.12)">🔔</div><span class="sl">Notifications</span><span class="sa">›</span></div>
+        <div class="sti" onclick="showToast('Biometric login enabled ✓')"><div class="sico2" style="background:rgba(0,200,150,.12)">👆</div><span class="sl">Biometric Login</span><span class="sa">›</span></div>
+      </div>
+      <div class="stsec">
+        <h3>Support</h3>
+        <div class="sti" onclick="showToast('Connecting to live chat…','info')"><div class="sico2" style="background:rgba(34,201,122,.12)">💬</div><span class="sl">Live Chat Support</span><span class="sa">›</span></div>
+        <div class="sti" onclick="showToast('Dialing +1 888 474 0140','info')"><div class="sico2" style="background:rgba(255,100,100,.12)">📞</div><span class="sl">Call +1 888 474 0140</span><span class="sa">›</span></div>
+        <div class="sti" onclick="showToast('Email opened','info')"><div class="sico2" style="background:rgba(100,108,255,.12)">📧</div><span class="sl"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="daa9afaaaab5a8ae9ab2aeb8f4b8bbb4b1">[email&#160;protected]</a></span><span class="sa">›</span></div>
+      </div>
+      <div style="padding:0 16px"><button class="mbtn danger" onclick="doLogout()">Sign Out</button></div>
+    </div>
+
+  </div><!-- /amain -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <div class="nitem active" id="nav-home" onclick="showPage('home')"><div class="nico">🏠</div><div class="nlbl">Home</div></div>
+    <div class="nitem" id="nav-activity" onclick="showPage('activity')"><div class="nico">↔️</div><div class="nlbl">Activity</div></div>
+    <div class="nitem" id="nav-transfer" onclick="openTransferFlow()"><div class="ncbtn">↗</div></div>
+    <div class="nitem" id="nav-cards" onclick="showPage('cards')"><div class="nico">💳</div><div class="nlbl">Cards</div></div>
+    <div class="nitem" id="nav-settings" onclick="showPage('settings')"><div class="nico">👤</div><div class="nlbl">Account</div></div>
+  </nav>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- TRANSFER FLOW (Amex-style 3-step) -->
+<div class="modal-overlay mover" id="transferModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2 id="tfTitle">Send Money</h2><button class="mcls" onclick="closeModal('transferModal')">✕</button></div>
+    <div class="mbody">
+      <div class="stepflow">
+        <div class="step active" id="ts1"><div class="sdot">1</div><div class="slbl">Details</div></div>
+        <div class="step" id="ts2"><div class="sdot">2</div><div class="slbl">Review</div></div>
+        <div class="step" id="ts3"><div class="sdot">3</div><div class="slbl">Confirm</div></div>
+      </div>
+      <!-- Step 1 -->
+      <div class="steppanel active" id="tfp1">
+        <div class="mfg"><label>Transfer Type</label>
+          <select id="tfType">
+            <option value="local">Domestic / ACH Transfer</option>
+            <option value="wire">International Wire Transfer</option>
+            <option value="paypal">PayPal</option>
+            <option value="skrill">Skrill</option>
+          </select>
+        </div>
+        <div class="mfg"><label>Recipient Full Name</label><input type="text" id="tfName" placeholder="Legal full name"></div>
+        <div id="tfBankFields">
+          <div class="mfg"><label>Account / IBAN Number</label><input type="text" id="tfAcct" placeholder="Account or IBAN number"></div>
+          <div class="mfg"><label>Bank Name</label><input type="text" id="tfBank" placeholder="Recipient's bank"></div>
+          <div class="mfg" id="tfRoutingGroup"><label>Routing / SWIFT / BIC</label><input type="text" id="tfRouting" placeholder="Routing or SWIFT code"></div>
+        </div>
+        <div id="tfEmailField" style="display:none" class="mfg"><label>PayPal / Skrill Email</label><input type="email" id="tfEmail" placeholder="recipient@email.com"></div>
+        <div class="mfg"><label>Amount (USD)</label><div class="aiwrap"><span class="aicur">$</span><input type="number" id="tfAmount" placeholder="0.00"></div></div>
+        <div class="mfg"><label>Reference / Description</label><input type="text" id="tfDesc" placeholder="Payment reference (optional)"></div>
+        <button class="mbtn" onclick="tfNext1()">Continue →</button>
+      </div>
+      <!-- Step 2 Review -->
+      <div class="steppanel" id="tfp2">
+        <div style="margin-bottom:16px;font-size:13px;color:var(--ts)">Please review your transfer details carefully before confirming.</div>
+        <div class="reviewrow"><span class="rrk">Transfer Type</span><span class="rrv" id="rv_type"></span></div>
+        <div class="reviewrow"><span class="rrk">Recipient</span><span class="rrv" id="rv_name"></span></div>
+        <div class="reviewrow"><span class="rrk">Account / Email</span><span class="rrv" id="rv_acct"></span></div>
+        <div class="reviewrow"><span class="rrk">Bank / Network</span><span class="rrv" id="rv_bank"></span></div>
+        <div class="reviewrow"><span class="rrk">Amount</span><span class="rrv" id="rv_amt" style="color:var(--ga);font-weight:700;font-size:15px"></span></div>
+        <div class="reviewrow"><span class="rrk">Reference</span><span class="rrv" id="rv_desc"></span></div>
+        <div class="reviewrow"><span class="rrk">Fee</span><span class="rrv">$0.00 (Waived)</span></div>
+        <div class="reviewrow" style="border-top:1px solid var(--bdr);margin-top:4px"><span class="rrk" style="font-weight:600">Total Deducted</span><span class="rrv" id="rv_total" style="color:#ff6b6b;font-weight:700"></span></div>
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="mbtn ghost" onclick="tfBack2()">← Back</button>
+          <button class="mbtn" onclick="tfNext2()">Confirm →</button>
+        </div>
+      </div>
+      <!-- Step 3 PIN -->
+      <div class="steppanel" id="tfp3">
+        <div class="pinlbl">Enter your 4-digit transaction PIN to authorise</div>
+        <div class="pindisp"><div class="pdot" id="pd1"></div><div class="pdot" id="pd2"></div><div class="pdot" id="pd3"></div><div class="pdot" id="pd4"></div></div>
+        <div class="pinerr" id="pinErr">Incorrect PIN. Please try again.</div>
+        <div class="pinpad">
+          <div class="pkey" onclick="pinKey('1')">1</div><div class="pkey" onclick="pinKey('2')">2</div><div class="pkey" onclick="pinKey('3')">3</div>
+          <div class="pkey" onclick="pinKey('4')">4</div><div class="pkey" onclick="pinKey('5')">5</div><div class="pkey" onclick="pinKey('6')">6</div>
+          <div class="pkey" onclick="pinKey('7')">7</div><div class="pkey" onclick="pinKey('8')">8</div><div class="pkey" onclick="pinKey('9')">9</div>
+          <div class="pkey" onclick="pinKey('clear')" style="font-size:12px;color:var(--ts)">CLR</div><div class="pkey" onclick="pinKey('0')">0</div><div class="pkey del" onclick="pinKey('del')">⌫</div>
+        </div>
+        <button class="mbtn ghost" onclick="tfBack3()">← Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAW FLOW -->
+<div class="modal-overlay mover" id="withdrawModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>Withdraw Funds</h2><button class="mcls" onclick="closeModal('withdrawModal')">✕</button></div>
+    <div class="mbody">
+      <div class="stepflow">
+        <div class="step active" id="ws1"><div class="sdot">1</div><div class="slbl">Details</div></div>
+        <div class="step" id="ws2"><div class="sdot">2</div><div class="slbl">Review</div></div>
+        <div class="step" id="ws3"><div class="sdot">3</div><div class="slbl">Confirm</div></div>
+      </div>
+      <div class="steppanel active" id="wdp1">
+        <div class="mfg"><label>Withdrawal Method</label>
+          <select id="wdMethod">
+            <option>ACH Bank Transfer</option>
+            <option>Wire Transfer</option>
+            <option>ATM Withdrawal</option>
+            <option>Cashier's Check</option>
+          </select>
+        </div>
+        <div class="mfg"><label>Destination Account / Reference</label><input type="text" id="wdAcct" placeholder="Account number or reference"></div>
+        <div class="mfg"><label>Amount (USD)</label><div class="aiwrap"><span class="aicur">$</span><input type="number" id="wdAmount" placeholder="0.00"></div></div>
+        <div class="mfg"><label>Notes (Optional)</label><textarea id="wdNotes" placeholder="Reason or notes"></textarea></div>
+        <button class="mbtn" onclick="wdNext1()">Continue →</button>
+      </div>
+      <div class="steppanel" id="wdp2">
+        <div style="margin-bottom:14px;font-size:13px;color:var(--ts)">Confirm your withdrawal details below.</div>
+        <div class="reviewrow"><span class="rrk">Method</span><span class="rrv" id="wdrv_method"></span></div>
+        <div class="reviewrow"><span class="rrk">Destination</span><span class="rrv" id="wdrv_acct"></span></div>
+        <div class="reviewrow"><span class="rrk">Amount</span><span class="rrv" id="wdrv_amt" style="color:#ff6b6b;font-weight:700;font-size:15px"></span></div>
+        <div class="reviewrow"><span class="rrk">Processing Time</span><span class="rrv">1–3 Business Days</span></div>
+        <div class="reviewrow"><span class="rrk">Fee</span><span class="rrv">$0.00</span></div>
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="mbtn ghost" onclick="wdBack()">← Back</button>
+          <button class="mbtn" onclick="wdNext2()">Confirm →</button>
+        </div>
+      </div>
+      <div class="steppanel" id="wdp3">
+        <div class="pinlbl">Enter your 4-digit PIN to authorise withdrawal</div>
+        <div class="pindisp"><div class="pdot" id="wpd1"></div><div class="pdot" id="wpd2"></div><div class="pdot" id="wpd3"></div><div class="pdot" id="wpd4"></div></div>
+        <div class="pinerr" id="wpinErr">Incorrect PIN. Please try again.</div>
+        <div class="pinpad">
+          <div class="pkey" onclick="wPinKey('1')">1</div><div class="pkey" onclick="wPinKey('2')">2</div><div class="pkey" onclick="wPinKey('3')">3</div>
+          <div class="pkey" onclick="wPinKey('4')">4</div><div class="pkey" onclick="wPinKey('5')">5</div><div class="pkey" onclick="wPinKey('6')">6</div>
+          <div class="pkey" onclick="wPinKey('7')">7</div><div class="pkey" onclick="wPinKey('8')">8</div><div class="pkey" onclick="wPinKey('9')">9</div>
+          <div class="pkey" onclick="wPinKey('clear')" style="font-size:12px;color:var(--ts)">CLR</div><div class="pkey" onclick="wPinKey('0')">0</div><div class="pkey del" onclick="wPinKey('del')">⌫</div>
+        </div>
+        <button class="mbtn ghost" onclick="wdBack3()">← Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEPOSIT FLOW -->
+<div class="modal-overlay mover" id="depositModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>Deposit Funds</h2><button class="mcls" onclick="closeModal('depositModal')">✕</button></div>
+    <div class="mbody">
+      <div class="stepflow">
+        <div class="step active" id="deps1"><div class="sdot">1</div><div class="slbl">Details</div></div>
+        <div class="step" id="deps2"><div class="sdot">2</div><div class="slbl">Review</div></div>
+        <div class="step" id="deps3"><div class="sdot">3</div><div class="slbl">Done</div></div>
+      </div>
+      <div class="steppanel active" id="depp1">
+        <div class="mfg"><label>Deposit Method</label>
+          <select id="depMethod">
+            <option>ACH Bank Transfer</option>
+            <option>Wire Transfer</option>
+            <option>Mobile Check Deposit</option>
+            <option>Cash Deposit</option>
+          </select>
+        </div>
+        <div class="mfg"><label>Source Account / Reference</label><input type="text" id="depRef" placeholder="Sending account or reference"></div>
+        <div class="mfg"><label>Amount (USD)</label><div class="aiwrap"><span class="aicur">$</span><input type="number" id="depAmount" placeholder="0.00"></div></div>
+        <button class="mbtn" onclick="depNext1()">Continue →</button>
+      </div>
+      <div class="steppanel" id="depp2">
+        <div style="margin-bottom:14px;font-size:13px;color:var(--ts)">Confirm your deposit details.</div>
+        <div class="reviewrow"><span class="rrk">Method</span><span class="rrv" id="deprv_method"></span></div>
+        <div class="reviewrow"><span class="rrk">Source Reference</span><span class="rrv" id="deprv_ref"></span></div>
+        <div class="reviewrow"><span class="rrk">Amount</span><span class="rrv" id="deprv_amt" style="color:var(--ga);font-weight:700;font-size:15px"></span></div>
+        <div class="reviewrow"><span class="rrk">Credit To</span><span class="rrv">Rebecca Flores · **** 5730</span></div>
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="mbtn ghost" onclick="depBack()">← Back</button>
+          <button class="mbtn" onclick="depConfirm()">Confirm Deposit</button>
+        </div>
+      </div>
+      <div class="steppanel" id="depp3">
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:48px;margin-bottom:12px">✅</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:6px">Deposit Received</div>
+          <div style="font-size:14px;color:var(--ts)" id="depSuccessMsg"></div>
+        </div>
+        <div class="receipt" id="depReceipt"></div>
+        <button class="mbtn" onclick="downloadReceipt('deposit')">⬇️ Download Receipt</button>
+        <button class="mbtn ghost" style="margin-top:8px" onclick="closeModal('depositModal')">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL (after transfer/withdraw) -->
+<div class="modal-overlay mover" id="receiptModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>Transaction Receipt</h2><button class="mcls" onclick="closeModal('receiptModal')">✕</button></div>
+    <div class="mbody">
+      <div class="receipt" id="receiptContent"></div>
+      <button class="mbtn" onclick="downloadReceipt('last')">⬇️ Download Receipt</button>
+      <button class="mbtn ghost" style="margin-top:8px" onclick="closeModal('receiptModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="modal-overlay mover" id="notifModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>Notifications</h2><button class="mcls" onclick="closeModal('notifModal')">✕</button></div>
+    <div class="mbody">
+      <div class="nfitem"><div class="nfdot"></div><div><h4>Welcome to Heritage Trust Bank</h4><p>Your online banking is activated and ready to use.</p><time>Jan 5, 2024, 10:24 AM</time></div></div>
+      <div class="nfitem"><div class="nfdot"></div><div><h4>Account Verified</h4><p>Identity verification successful. Full access granted.</p><time>Jan 5, 2024, 10:20 AM</time></div></div>
+      <div class="nfitem"><div class="nfdot read"></div><div><h4>Security Alert</h4><p>New login detected from your device.</p><time>Mar 1, 2025</time></div></div>
+      <div class="nfitem"><div class="nfdot read"></div><div><h4>Statement Available</h4><p>Your monthly statement for February 2025 is ready.</p><time>Mar 1, 2025</time></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD -->
+<div class="modal-overlay mover" id="changePwModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>🔐 Change Password</h2><button class="mcls" onclick="closeModal('changePwModal')">✕</button></div>
+    <div class="mbody">
+      <div style="background:rgba(34,201,122,.08);border:1px solid rgba(34,201,122,.15);border-radius:10px;padding:11px 13px;margin-bottom:18px;font-size:12px;color:var(--ts)">🛡️ Min 8 characters with at least one number and one special character.</div>
+      <div class="mfg"><label>Current Password</label><input type="password" id="cpCur" placeholder="Current password"></div>
+      <div class="mfg"><label>New Password</label><input type="password" id="cpNew" placeholder="New password" oninput="pwStrength(this.value)"></div>
+      <div id="pwBar" style="display:none;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:var(--ts);text-transform:uppercase;letter-spacing:.5px">Strength</span><span id="pwLbl" style="font-size:11px"></span></div>
+        <div style="height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden"><div id="pwFill" style="height:100%;border-radius:3px;transition:all .3s;width:0%"></div></div>
+      </div>
+      <div class="mfg"><label>Confirm New Password</label><input type="password" id="cpConf" placeholder="Confirm new password"></div>
+      <button class="mbtn" onclick="doChangePw()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="modal-overlay mover" id="profileModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h2>👤 Personal Information</h2><button class="mcls" onclick="closeModal('profileModal')">✕</button></div>
+    <div class="mbody">
+      <div id="profView">
+        <div style="text-align:center;margin-bottom:20px"><div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--gb),var(--ga));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px">👩</div><div id="pvName" style="font-size:17px;font-weight:600"></div><div style="font-size:12px;color:var(--ga);margin-top:3px">● Premium Account Holder</div></div>
+        <div class="adcard" style="margin:0 0 14px">
+          <div class="adr"><span class="adk">Full Name</span><span class="adv" id="pvFull"></span></div>
+          <div class="adr"><span class="adk">Email</span><span class="adv" id="pvEmail"></span></div>
+          <div class="adr"><span class="adk">Phone</span><span class="adv" id="pvPhone"></span></div>
+          <div class="adr"><span class="adk">Date of Birth</span><span class="adv" id="pvDob"></span></div>
+          <div class="adr"><span class="adk">Address</span><span class="adv" id="pvAddr"></span></div>
+          <div class="adr"><span class="adk">City / State / ZIP</span><span class="adv" id="pvCity"></span></div>
+          <div class="adr"><span class="adk">Country</span><span class="adv" id="pvCountry"></span></div>
+        </div>
+        <button class="mbtn" onclick="showProfEdit()">✏️ Edit Information</button>
+      </div>
+      <div id="profEdit" style="display:none">
+        <div class="mfg"><label>Full Name</label><input type="text" id="peFull" placeholder="Full legal name"></div>
+        <div class="mfg"><label>Email</label><input type="email" id="peEmail" placeholder="Email address"></div>
+        <div class="mfg"><label>Phone</label><input type="tel" id="pePhone" placeholder="+1 (555) 000-0000"></div>
+        <div class="mfg"><label>Date of Birth</label><input type="date" id="peDob"></div>
+        <div class="mfg"><label>Street Address</label><input type="text" id="peAddr" placeholder="Street address"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="mfg"><label>City</label><input type="text" id="peCity" placeholder="City"></div>
+          <div class="mfg"><label>State</label><input type="text" id="peState" placeholder="ST"></div>
+          <div class="mfg"><label>ZIP</label><input type="text" id="peZip" placeholder="ZIP"></div>
+        </div>
+        <div class="mfg"><label>Country</label><input type="text" id="peCountry" placeholder="Country"></div>
+        <button class="mbtn" onclick="saveProfile()">Save Changes ✓</button>
+        <button class="mbtn ghost" style="margin-top:8px" onclick="hideProfEdit()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let balance = 9950000.00;
+let balHidden = false;
+let PIN = '1234';
+let currentPw = 'Flores@111666';
+let pinBuf = '';
+let activePinFlow = '';
+let pendingTx = null;
+let lastReceipt = null;
+
+let profile = {
+  full:'Rebecca Flores', email:'rebecca.flores@email.com',
+  phone:'+1 (555) 248-7391', dob:'1988-04-15',
+  addr:'2410 Maple Grove Drive', city:'New York', state:'NY', zip:'10019', country:'United States'
+};
+
+let transactions = [
+  // ── 2024 ──────────────────────────────────────────────────────────
+  {icon:'💰',name:'Opening Deposit',           desc:'Account Funded',               amt:9950000,  type:'credit',date:'Jan 5, 2024'},
+  {icon:'🏛️',name:'Heritage Trust Bank',       desc:'Account Setup Fee Waived',     amt:0,        type:'credit',date:'Jan 5, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – January',       amt:12500,    type:'credit',date:'Jan 8, 2024'},
+  {icon:'💡',name:'ConEdison Utilities',        desc:'Utility Bill',                 amt:340.75,   type:'debit', date:'Jan 12, 2024'},
+  {icon:'🛒',name:'Whole Foods Market',         desc:'Groceries',                    amt:218.40,   type:'debit', date:'Jan 15, 2024'},
+  {icon:'✈️',name:'American Airlines',          desc:'Business Travel – Chicago',    amt:894.00,   type:'debit', date:'Jan 19, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Q4 2023',       amt:25000,    type:'credit',date:'Jan 22, 2024'},
+  {icon:'🍽️',name:'Le Bernardin',               desc:'Client Dinner',                amt:780.50,   type:'debit', date:'Jan 25, 2024'},
+  {icon:'📱',name:'Apple Store',                desc:'iPhone 15 Pro',                amt:1299.00,  type:'debit', date:'Jan 28, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – February',      amt:12500,    type:'credit',date:'Feb 5, 2024'},
+  {icon:'💊',name:'Blue Cross Health',          desc:'Health Insurance Premium',     amt:620.00,   type:'debit', date:'Feb 7, 2024'},
+  {icon:'🛍️',name:'Nordstrom',                  desc:'Clothing & Accessories',       amt:1450.00,  type:'debit', date:'Feb 10, 2024'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Dividend Distribution',        amt:8750.00,  type:'credit',date:'Feb 14, 2024'},
+  {icon:'🚗',name:'BMW Financial Services',     desc:'Auto Loan Payment',            amt:2100.00,  type:'debit', date:'Feb 18, 2024'},
+  {icon:'🍷',name:'Nobu New York',              desc:"Valentine's Dinner",           amt:620.00,   type:'debit', date:'Feb 21, 2024'},
+  {icon:'🏋️',name:'Equinox Fitness',            desc:'Monthly Membership',           amt:280.00,   type:'debit', date:'Feb 26, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – March',         amt:12500,    type:'credit',date:'Mar 4, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Feb 2024',      amt:25000,    type:'credit',date:'Mar 8, 2024'},
+  {icon:'✈️',name:'Delta Air Lines',            desc:'Miami Conference',             amt:1240.00,  type:'debit', date:'Mar 11, 2024'},
+  {icon:'🏨',name:'Four Seasons Miami',         desc:'Hotel – 3 nights',             amt:3600.00,  type:'debit', date:'Mar 14, 2024'},
+  {icon:'💰',name:'JPMorgan Chase',             desc:'Investment Return',            amt:42000,    type:'credit',date:'Mar 25, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – April',         amt:12500,    type:'credit',date:'Apr 3, 2024'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Quarterly Dividend',           amt:9200.00,  type:'credit',date:'Apr 16, 2024'},
+  {icon:'🏠',name:'Property Tax Office NY',     desc:'Annual Property Tax',          amt:18500,    type:'debit', date:'Apr 22, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – May',           amt:12500,    type:'credit',date:'May 2, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Apr 2024',      amt:25000,    type:'credit',date:'May 6, 2024'},
+  {icon:'✈️',name:'United Airlines',            desc:'London Business Trip',         amt:4200.00,  type:'debit', date:'May 9, 2024'},
+  {icon:'🏨',name:'The Ritz London',            desc:'Hotel – 5 nights',             amt:8750.00,  type:'debit', date:'May 10, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – June',          amt:12500,    type:'credit',date:'Jun 3, 2024'},
+  {icon:'📈',name:'Goldman Sachs Asset Mgmt',   desc:'Portfolio Dividend Q2',        amt:15400,    type:'credit',date:'Jun 7, 2024'},
+  {icon:'🎓',name:'NYU Continuing Education',   desc:'Executive MBA Module',         amt:7500.00,  type:'debit', date:'Jun 10, 2024'},
+  {icon:'🌴',name:'Marriott Vacation Club',     desc:'Summer Vacation Resort',       amt:5600.00,  type:'debit', date:'Jun 24, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – July',          amt:12500,    type:'credit',date:'Jul 2, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Jun 2024',      amt:25000,    type:'credit',date:'Jul 5, 2024'},
+  {icon:'🏠',name:'Mortgage – Citibank',        desc:'Monthly Mortgage',             amt:6800.00,  type:'debit', date:'Jul 20, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – August',        amt:12500,    type:'credit',date:'Aug 1, 2024'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Dividend Distribution',        amt:9400.00,  type:'credit',date:'Aug 8, 2024'},
+  {icon:'✈️',name:'Emirates Airlines',          desc:'Paris Vacation',               amt:5800.00,  type:'debit', date:'Aug 11, 2024'},
+  {icon:'🏨',name:'Le Meurice Paris',           desc:'Hotel – 7 nights',             amt:14000,    type:'debit', date:'Aug 12, 2024'},
+  {icon:'🛍️',name:'Louis Vuitton Paris',        desc:'Luxury Shopping',              amt:4200.00,  type:'debit', date:'Aug 15, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – September',     amt:12500,    type:'credit',date:'Sep 3, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Aug 2024',      amt:25000,    type:'credit',date:'Sep 6, 2024'},
+  {icon:'📈',name:'Goldman Sachs Asset Mgmt',   desc:'Portfolio Dividend Q3',        amt:16800,    type:'credit',date:'Sep 10, 2024'},
+  {icon:'🍽️',name:'Daniel NYC',                 desc:'Anniversary Dinner',           amt:1100.00,  type:'debit', date:'Sep 27, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – October',       amt:12500,    type:'credit',date:'Oct 2, 2024'},
+  {icon:'💰',name:'JPMorgan Chase',             desc:'Investment Return Q3',         amt:38500,    type:'credit',date:'Oct 7, 2024'},
+  {icon:'🏠',name:'Property Insurance – AIG',   desc:'Annual Policy Renewal',        amt:4200.00,  type:'debit', date:'Oct 10, 2024'},
+  {icon:'🎃',name:'Saks Fifth Avenue',          desc:'Seasonal Shopping',            amt:1870.00,  type:'debit', date:'Oct 25, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – November',      amt:12500,    type:'credit',date:'Nov 4, 2024'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Oct 2024',      amt:25000,    type:'credit',date:'Nov 7, 2024'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Q4 Dividend Distribution',     amt:10200,    type:'credit',date:'Nov 11, 2024'},
+  {icon:'🛍️',name:'Neiman Marcus',              desc:'Black Friday Shopping',        amt:3450.00,  type:'debit', date:'Nov 29, 2024'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – December',      amt:12500,    type:'credit',date:'Dec 3, 2024'},
+  {icon:'🎄',name:"Tiffany & Co.",             desc:'Christmas Gifts',              amt:5600.00,  type:'debit', date:'Dec 6, 2024'},
+  {icon:'✈️',name:'British Airways',            desc:'Maldives Holiday',             amt:7800.00,  type:'debit', date:'Dec 10, 2024'},
+  {icon:'🏨',name:'Soneva Fushi Maldives',      desc:'Resort – 8 nights',            amt:22000,    type:'debit', date:'Dec 11, 2024'},
+  {icon:'💰',name:'Year-End Bonus',             desc:'Performance Bonus 2024',       amt:75000,    type:'credit',date:'Dec 27, 2024'},
+  {icon:'🥂',name:'The Plaza Hotel NYC',        desc:"New Year's Eve Gala",          amt:3800.00,  type:'debit', date:'Dec 31, 2024'},
+  // ── 2025 ──────────────────────────────────────────────────────────
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – January',       amt:13000,    type:'credit',date:'Jan 3, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Dec 2024',      amt:28000,    type:'credit',date:'Jan 7, 2025'},
+  {icon:'💡',name:'ConEdison Utilities',        desc:'Utility Bill',                 amt:362.40,   type:'debit', date:'Jan 10, 2025'},
+  {icon:'🛒',name:'Whole Foods Market',         desc:'Groceries & Essentials',       amt:241.60,   type:'debit', date:'Jan 14, 2025'},
+  {icon:'🏠',name:'Mortgage – Citibank',        desc:'Monthly Mortgage',             amt:6800.00,  type:'debit', date:'Jan 20, 2025'},
+  {icon:'✈️',name:'Delta Air Lines',            desc:'New York to Los Angeles',      amt:760.00,   type:'debit', date:'Jan 22, 2025'},
+  {icon:'🏨',name:'Chateau Marmont LA',         desc:'Hotel – 4 nights',             amt:4800.00,  type:'debit', date:'Jan 23, 2025'},
+  {icon:'📱',name:'Apple Store',                desc:'MacBook Pro M4',               amt:2499.00,  type:'debit', date:'Jan 28, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – February',      amt:13000,    type:'credit',date:'Feb 4, 2025'},
+  {icon:'💊',name:'Blue Cross Health',          desc:'Health Insurance Premium',     amt:650.00,   type:'debit', date:'Feb 7, 2025'},
+  {icon:'💐',name:"Saks Fifth Avenue",          desc:"Valentine's Shopping",         amt:1890.00,  type:'debit', date:'Feb 12, 2025'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Dividend Distribution',        amt:9600.00,  type:'credit',date:'Feb 14, 2025'},
+  {icon:'🚗',name:'BMW Financial Services',     desc:'Auto Loan Payment',            amt:2100.00,  type:'debit', date:'Feb 18, 2025'},
+  {icon:'🍷',name:'Le Bernardin',               desc:"Valentine's Dinner",           amt:940.00,   type:'debit', date:'Feb 21, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – March',         amt:13000,    type:'credit',date:'Mar 3, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Feb 2025',      amt:28000,    type:'credit',date:'Mar 6, 2025'},
+  {icon:'🏠',name:'Mortgage – Citibank',        desc:'Monthly Mortgage',             amt:6800.00,  type:'debit', date:'Mar 20, 2025'},
+  {icon:'🎓',name:'NYU Continuing Education',   desc:'Executive MBA Module',         amt:7500.00,  type:'debit', date:'Mar 14, 2025'},
+  {icon:'💰',name:'JPMorgan Chase',             desc:'Investment Return Q1',         amt:44000,    type:'credit',date:'Mar 28, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – April',         amt:13000,    type:'credit',date:'Apr 2, 2025'},
+  {icon:'📈',name:'Goldman Sachs Asset Mgmt',   desc:'Q1 Dividend Distribution',     amt:17200,    type:'credit',date:'Apr 8, 2025'},
+  {icon:'🏠',name:'Property Tax Office NY',     desc:'Annual Property Tax',          amt:19200,    type:'debit', date:'Apr 15, 2025'},
+  {icon:'✈️',name:'Lufthansa',                  desc:'Business Class – Frankfurt',   amt:8400.00,  type:'debit', date:'Apr 20, 2025'},
+  {icon:'🏨',name:'Schlosshotel Berlin',        desc:'Hotel – 4 nights',             amt:6200.00,  type:'debit', date:'Apr 21, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – May',           amt:13000,    type:'credit',date:'May 2, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Apr 2025',      amt:28000,    type:'credit',date:'May 7, 2025'},
+  {icon:'🎁',name:"Tiffany & Co.",             desc:'Gift Purchase',                amt:3200.00,  type:'debit', date:'May 12, 2025'},
+  {icon:'🌿',name:"Landry's Landscaping",       desc:'Garden Service',               amt:520.00,   type:'debit', date:'May 16, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – June',          amt:13000,    type:'credit',date:'Jun 3, 2025'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Q2 Dividend Distribution',     amt:10800,    type:'credit',date:'Jun 9, 2025'},
+  {icon:'✈️',name:'Singapore Airlines',         desc:'Business Class – Singapore',   amt:9600.00,  type:'debit', date:'Jun 14, 2025'},
+  {icon:'🏨',name:'Marina Bay Sands',           desc:'Suite – 5 nights',             amt:11500,    type:'debit', date:'Jun 15, 2025'},
+  {icon:'🛍️',name:'Chanel Singapore',           desc:'Luxury Boutique',              amt:5400.00,  type:'debit', date:'Jun 18, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – July',          amt:13000,    type:'credit',date:'Jul 1, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Jun 2025',      amt:28000,    type:'credit',date:'Jul 4, 2025'},
+  {icon:'🏠',name:'Mortgage – Citibank',        desc:'Monthly Mortgage',             amt:6800.00,  type:'debit', date:'Jul 20, 2025'},
+  {icon:'🎆',name:'Event Catering NYC',         desc:'4th of July Event',            amt:4100.00,  type:'debit', date:'Jul 7, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – August',        amt:13000,    type:'credit',date:'Aug 1, 2025'},
+  {icon:'📈',name:'JPMorgan Chase',             desc:'Investment Return Q2',         amt:51000,    type:'credit',date:'Aug 6, 2025'},
+  {icon:'✈️',name:'Emirates Airlines',          desc:'Dubai & Maldives Summer',      amt:12400,    type:'debit', date:'Aug 10, 2025'},
+  {icon:'🏨',name:'Atlantis The Palm Dubai',    desc:'Royal Suite – 6 nights',       amt:28000,    type:'debit', date:'Aug 11, 2025'},
+  {icon:'🛍️',name:'Dubai Mall – Mixed Brands',  desc:'Luxury Shopping',              amt:8600.00,  type:'debit', date:'Aug 14, 2025'},
+  {icon:'💊',name:'Blue Cross Health',          desc:'Health Insurance Premium',     amt:650.00,   type:'debit', date:'Aug 20, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – September',     amt:13000,    type:'credit',date:'Sep 2, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Aug 2025',      amt:28000,    type:'credit',date:'Sep 5, 2025'},
+  {icon:'📈',name:'Goldman Sachs Asset Mgmt',   desc:'Portfolio Dividend Q3',        amt:18600,    type:'credit',date:'Sep 9, 2025'},
+  {icon:'🎓',name:'NYU Executive Program',      desc:'Leadership Module',            amt:8200.00,  type:'debit', date:'Sep 12, 2025'},
+  {icon:'🍽️',name:'Le Bernardin',               desc:'Business Dinner',              amt:1240.00,  type:'debit', date:'Sep 25, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – October',       amt:13000,    type:'credit',date:'Oct 2, 2025'},
+  {icon:'💰',name:'Year Mid-Term Bonus',        desc:'Performance Bonus Q3',         amt:40000,    type:'credit',date:'Oct 6, 2025'},
+  {icon:'🏠',name:'Property Insurance – AIG',   desc:'Annual Policy Renewal',        amt:4500.00,  type:'debit', date:'Oct 11, 2025'},
+  {icon:'🛒',name:'Whole Foods Market',         desc:'Monthly Groceries',            amt:310.20,   type:'debit', date:'Oct 16, 2025'},
+  {icon:'🏠',name:'Mortgage – Citibank',        desc:'Monthly Mortgage',             amt:6800.00,  type:'debit', date:'Oct 22, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – November',      amt:13000,    type:'credit',date:'Nov 3, 2025'},
+  {icon:'💼',name:'Meridian Consulting Group',  desc:'Consulting Fee Oct 2025',      amt:28000,    type:'credit',date:'Nov 6, 2025'},
+  {icon:'📈',name:'Vanguard Investments',       desc:'Q4 Dividend',                  amt:11400,    type:'credit',date:'Nov 10, 2025'},
+  {icon:'🦃',name:'Whole Foods Market',         desc:'Thanksgiving Groceries',       amt:520.80,   type:'debit', date:'Nov 20, 2025'},
+  {icon:'🛍️',name:'Neiman Marcus',              desc:'Black Friday & Cyber Monday',  amt:4800.00,  type:'debit', date:'Nov 28, 2025'},
+  {icon:'🏠',name:'Westfield Properties LLC',  desc:'Rental Income – December',      amt:13000,    type:'credit',date:'Dec 2, 2025'},
+  {icon:'🎄',name:"Tiffany & Co.",             desc:'Christmas Gifts',              amt:6800.00,  type:'debit', date:'Dec 5, 2025'},
+  {icon:'✈️',name:'Qatar Airways',              desc:'Christmas – Maldives & Dubai', amt:14200,    type:'debit', date:'Dec 9, 2025'},
+  {icon:'🏨',name:'Soneva Jani Maldives',       desc:'Overwater Villa – 9 nights',   amt:38000,    type:'debit', date:'Dec 10, 2025'},
+  {icon:'💊',name:'Blue Cross Health',          desc:'Health Insurance Premium',     amt:650.00,   type:'debit', date:'Dec 16, 2025'},
+  {icon:'💰',name:'Year-End Bonus 2025',        desc:'Performance Bonus',            amt:90000,    type:'credit',date:'Dec 26, 2025'},
+  {icon:'🥂',name:'The Plaza Hotel NYC',        desc:"New Year's Eve Gala 2026",     amt:4200.00,  type:'debit', date:'Dec 31, 2025'},
+];
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function doLogin(){
+  const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+  const p = (document.getElementById('loginPass').value || '').trim();
+  if(!u){ showToast('Please enter your username','error'); return; }
+  if(!p){ showToast('Please enter your password','error'); return; }
+  const validUser = (u==='rebecca.flores' || u==='6985325730');
+  const validPass = (p === currentPw);
+  if(validUser && validPass){
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('appScreen').classList.add('active');
+    renderTx(); updateBal(); renderProfileView();
+    showPage('home');
+  } else {
+    showToast('Invalid username or password','error');
+  }
+}
+function doLogout(){
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  showPage('home');
+}
+
+// ══════════════════════════════════════
+// PAGES
+// ══════════════════════════════════════
+const PAGES=['home','activity','cards','stmtPrint','settings'];
+function showPage(n){
+  PAGES.forEach(p=>{const e=document.getElementById(p+'Page');if(e)e.style.display='none';});
+  document.querySelectorAll('.nitem').forEach(i=>i.classList.remove('active'));
+  const pg=document.getElementById(n+'Page'); if(pg)pg.style.display='block';
+  const nv=document.getElementById('nav-'+n); if(nv)nv.classList.add('active');
+  if(n==='activity')renderTx();
+  document.getElementById('mainContent').scrollTop=0;
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mover').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.className='toast',3000);
+}
+
+// ══════════════════════════════════════
+// BALANCE
+// ══════════════════════════════════════
+function toggleBal(){balHidden=!balHidden;updateBal();}
+function updateBal(){
+  const e=document.getElementById('balDisp');
+  e.innerHTML=balHidden?'<span style="filter:blur(8px);user-select:none">$9,950,000.00</span>':'<span>'+fmt(balance)+'</span>';
+}
+function fmt(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+// ══════════════════════════════════════
+// TRANSACTIONS
+// ══════════════════════════════════════
+function addTx(icon,name,desc,amt,type){
+  const now=new Date();
+  const d=now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const t=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  transactions.unshift({icon,name,desc,amt,type,date:d+', '+t});
+  renderTx();
+}
+function renderTx(){
+  const txEl=document.getElementById('txList');
+  const allEl=document.getElementById('allTxList');
+  const mkHtml=(list)=>list.map(tx=>`
+    <div class="txi">
+      <div class="txav">${tx.icon}</div>
+      <div class="txinfo"><h4>${tx.name}</h4><span>${tx.desc} · ${tx.date}</span></div>
+      <div class="txamt ${tx.type}">${tx.type==='credit'?'+':'-'}${fmt(tx.amt)}</div>
+    </div>`).join('');
+  if(txEl) txEl.innerHTML=mkHtml(transactions.slice(0,5));
+  if(allEl) allEl.innerHTML=mkHtml(transactions);
+}
+
+// ══════════════════════════════════════
+// COPY
+// ══════════════════════════════════════
+function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});showToast('Copied ✓');}
+
+// ══════════════════════════════════════
+// PIN PAD LOGIC
+// ══════════════════════════════════════
+function setPinDots(prefix,len){
+  for(let i=1;i<=4;i++){const d=document.getElementById(prefix+i);if(d)d.className='pdot'+(i<=len?' filled':'');}
+}
+function pinKey(v){
+  const errEl=document.getElementById('pinErr');
+  if(errEl)errEl.style.display='none';
+  if(v==='clear'){pinBuf='';setPinDots('pd',0);return;}
+  if(v==='del'){pinBuf=pinBuf.slice(0,-1);setPinDots('pd',pinBuf.length);return;}
+  if(pinBuf.length>=4)return;
+  pinBuf+=v; setPinDots('pd',pinBuf.length);
+  if(pinBuf.length===4) setTimeout(()=>submitPin(),200);
+}
+function submitPin(){
+  if(pinBuf===PIN){
+    executeTransfer();
+  } else {
+    const e=document.getElementById('pinErr'); if(e)e.style.display='block';
+    pinBuf=''; setPinDots('pd',0);
+  }
+}
+function wPinKey(v){
+  const errEl=document.getElementById('wpinErr');
+  if(errEl)errEl.style.display='none';
+  if(v==='clear'){pinBuf='';setPinDots('wpd',0);return;}
+  if(v==='del'){pinBuf=pinBuf.slice(0,-1);setPinDots('wpd',pinBuf.length);return;}
+  if(pinBuf.length>=4)return;
+  pinBuf+=v; setPinDots('wpd',pinBuf.length);
+  if(pinBuf.length===4) setTimeout(()=>submitWPin(),200);
+}
+function submitWPin(){
+  if(pinBuf===PIN){
+    executeWithdraw();
+  } else {
+    const e=document.getElementById('wpinErr'); if(e)e.style.display='block';
+    pinBuf=''; setPinDots('wpd',0);
+  }
+}
+
+// ══════════════════════════════════════
+// TRANSFER FLOW
+// ══════════════════════════════════════
+function openTransferFlow(type){
+  setTfStep(1);
+  if(type){
+    const sel=document.getElementById('tfType');
+    if(sel){
+      const map={wire:'International Wire Transfer',local:'Domestic / ACH Transfer',paypal:'PayPal',skrill:'Skrill'};
+      for(let o of sel.options){if(o.text===map[type]){sel.value=o.value;break;}}
+    }
+    updateTfTypeUI();
+  }
+  openModal('transferModal');
+}
+function updateTfTypeUI(){
+  const v=document.getElementById('tfType').value;
+  const isEmail=(v==='paypal'||v==='skrill');
+  document.getElementById('tfBankFields').style.display=isEmail?'none':'block';
+  document.getElementById('tfEmailField').style.display=isEmail?'block':'none';
+  document.getElementById('tfRoutingGroup').style.display=(v==='wire')?'block':(isEmail?'none':'block');
+}
+document.getElementById('tfType').addEventListener('change',updateTfTypeUI);
+function setTfStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('ts'+i).className='step'+(i<n?' done':i===n?' active':'');
+    document.getElementById('tfp'+i).className='steppanel'+(i===n?' active':'');
+  }); pinBuf=''; setPinDots('pd',0);
+}
+function tfNext1(){
+  const v=document.getElementById('tfType').value;
+  const name=document.getElementById('tfName').value.trim();
+  const amt=parseFloat(document.getElementById('tfAmount').value);
+  const isEmail=(v==='paypal'||v==='skrill');
+  const acct=isEmail?document.getElementById('tfEmail').value.trim():document.getElementById('tfAcct').value.trim();
+  if(!name){showToast('Enter recipient name','error');return;}
+  if(!acct){showToast('Enter account/email','error');return;}
+  if(!amt||amt<=0){showToast('Enter a valid amount','error');return;}
+  if(amt>balance){showToast('Insufficient funds','error');return;}
+  const typeLabels={'local':'Domestic ACH','wire':'International Wire','paypal':'PayPal','skrill':'Skrill'};
+  const bank=isEmail?v.charAt(0).toUpperCase()+v.slice(1):(document.getElementById('tfBank').value||'—');
+  const routing=isEmail?'—':(document.getElementById('tfRouting').value||'—');
+  const desc=document.getElementById('tfDesc').value||'—';
+  pendingTx={icon:'↗️',type:v,name,acct,bank,routing,amt,desc,txType:'transfer',typeLabel:typeLabels[v]||v};
+  document.getElementById('rv_type').textContent=pendingTx.typeLabel;
+  document.getElementById('rv_name').textContent=name;
+  document.getElementById('rv_acct').textContent=acct;
+  document.getElementById('rv_bank').textContent=bank;
+  document.getElementById('rv_amt').textContent=fmt(amt);
+  document.getElementById('rv_desc').textContent=desc;
+  document.getElementById('rv_total').textContent=fmt(amt);
+  setTfStep(2);
+}
+function tfBack2(){setTfStep(1);}
+function tfNext2(){setTfStep(3);}
+function tfBack3(){setTfStep(2);}
+function executeTransfer(){
+  const tx=pendingTx;
+  balance-=tx.amt;
+  const ref='HTB'+Date.now().toString().slice(-8);
+  const now=new Date();
+  addTx(tx.icon,'Transfer to '+tx.name,tx.desc!=='—'?tx.desc:tx.typeLabel+' Transfer',tx.amt,'debit');
+  updateBal();
+  lastReceipt={ref,type:'Transfer',subtype:tx.typeLabel,to:tx.name,acct:tx.acct,bank:tx.bank,amt:tx.amt,desc:tx.desc,date:now.toLocaleString('en-US'),balance};
+  closeModal('transferModal');
+  showReceiptModal(lastReceipt,'Transfer');
+}
+
+// ══════════════════════════════════════
+// WITHDRAW FLOW
+// ══════════════════════════════════════
+function openWithdrawFlow(){
+  setWdStep(1); openModal('withdrawModal');
+}
+function setWdStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('ws'+i).className='step'+(i<n?' done':i===n?' active':'');
+    document.getElementById('wdp'+i).className='steppanel'+(i===n?' active':'');
+  }); pinBuf=''; setPinDots('wpd',0);
+}
+function wdNext1(){
+  const acct=document.getElementById('wdAcct').value.trim();
+  const amt=parseFloat(document.getElementById('wdAmount').value);
+  if(!acct){showToast('Enter destination account','error');return;}
+  if(!amt||amt<=0){showToast('Enter valid amount','error');return;}
+  if(amt>balance){showToast('Insufficient funds','error');return;}
+  const method=document.getElementById('wdMethod').value;
+  const notes=document.getElementById('wdNotes').value||'—';
+  pendingTx={icon:'💵',method,acct,amt,notes,txType:'withdraw'};
+  document.getElementById('wdrv_method').textContent=method;
+  document.getElementById('wdrv_acct').textContent=acct;
+  document.getElementById('wdrv_amt').textContent=fmt(amt);
+  setWdStep(2);
+}
+function wdBack(){setWdStep(1);}
+function wdNext2(){setWdStep(3);}
+function wdBack3(){setWdStep(2);}
+function executeWithdraw(){
+  const tx=pendingTx;
+  balance-=tx.amt;
+  const ref='HTB'+Date.now().toString().slice(-8);
+  const now=new Date();
+  addTx(tx.icon,'Withdrawal',tx.method,tx.amt,'debit');
+  updateBal();
+  lastReceipt={ref,type:'Withdrawal',subtype:tx.method,to:'Self',acct:tx.acct,bank:'—',amt:tx.amt,desc:tx.notes,date:now.toLocaleString('en-US'),balance};
+  closeModal('withdrawModal');
+  showReceiptModal(lastReceipt,'Withdrawal');
+}
+
+// ══════════════════════════════════════
+// DEPOSIT FLOW
+// ══════════════════════════════════════
+function openDepositFlow(){setDepStep(1);openModal('depositModal');}
+function setDepStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('deps'+i).className='step'+(i<n?' done':i===n?' active':'');
+    document.getElementById('depp'+i).className='steppanel'+(i===n?' active':'');
+  });
+}
+function depNext1(){
+  const ref=document.getElementById('depRef').value.trim();
+  const amt=parseFloat(document.getElementById('depAmount').value);
+  if(!ref){showToast('Enter source reference','error');return;}
+  if(!amt||amt<=0){showToast('Enter valid amount','error');return;}
+  const method=document.getElementById('depMethod').value;
+  pendingTx={icon:'💰',method,ref,amt,txType:'deposit'};
+  document.getElementById('deprv_method').textContent=method;
+  document.getElementById('deprv_ref').textContent=ref;
+  document.getElementById('deprv_amt').textContent=fmt(amt);
+  setDepStep(2);
+}
+function depBack(){setDepStep(1);}
+function depConfirm(){
+  const tx=pendingTx;
+  balance+=tx.amt;
+  const ref='HTB'+Date.now().toString().slice(-8);
+  const now=new Date();
+  addTx(tx.icon,'Deposit',tx.method,tx.amt,'credit');
+  updateBal();
+  lastReceipt={ref,type:'Deposit',subtype:tx.method,to:'Rebecca Flores · **** 5730',acct:tx.ref,bank:'Heritage Trust Bank',amt:tx.amt,desc:'Fund Deposit',date:now.toLocaleString('en-US'),balance};
+  document.getElementById('depSuccessMsg').textContent=fmt(tx.amt)+' has been credited to your account.';
+  document.getElementById('depReceipt').innerHTML=buildReceiptHTML(lastReceipt,'Deposit');
+  setDepStep(3);
+}
+
+// ══════════════════════════════════════
+// RECEIPT
+// ══════════════════════════════════════
+function buildReceiptHTML(r,title){
+  const typeIcon=title==='Transfer'?'↗️':title==='Withdrawal'?'💵':'💰';
+  const amtColor=title==='Deposit'?'var(--ga)':'#ff6b6b';
+  return `
+  <div class="receipt-header">
+    <div class="rbank">🏛️ Heritage Trust Bank</div>
+    <div class="rtitle">${title} Receipt</div>
+    <div class="ramt" style="color:${amtColor}">${title==='Deposit'?'+':'-'}${fmt(r.amt)}</div>
+    <div class="rstatus">✅ ${title==='Deposit'?'Received':'Processed'}</div>
+  </div>
+  <div class="rrow"><span class="rk">Reference No.</span><span class="rv">${r.ref}</span></div>
+  <div class="rrow"><span class="rk">Type</span><span class="rv">${r.subtype}</span></div>
+  <div class="rrow"><span class="rk">${title==='Deposit'?'Credited To':'Recipient'}</span><span class="rv">${r.to}</span></div>
+  <div class="rrow"><span class="rk">Account / Ref</span><span class="rv">${r.acct}</span></div>
+  <div class="rrow"><span class="rk">Bank / Network</span><span class="rv">${r.bank}</span></div>
+  <div class="rrow"><span class="rk">Description</span><span class="rv">${r.desc}</span></div>
+  <div class="rrow"><span class="rk">Date & Time</span><span class="rv">${r.date}</span></div>
+  <div class="rrow"><span class="rk">New Balance</span><span class="rv" style="font-weight:700;color:var(--ga)">${fmt(r.balance)}</span></div>
+  `;
+}
+function showReceiptModal(r,title){
+  document.getElementById('receiptContent').innerHTML=buildReceiptHTML(r,title);
+  openModal('receiptModal');
+}
+function downloadReceipt(src){
+  const r=lastReceipt; if(!r){showToast('No receipt available','error');return;}
+  const content=`HERITAGE TRUST BANK\n${'='.repeat(40)}\n${r.type.toUpperCase()} RECEIPT\n${'='.repeat(40)}\nRef No:     ${r.ref}\nType:       ${r.subtype}\nAmount:     ${fmt(r.amt)}\nTo/From:    ${r.to}\nAccount:    ${r.acct}\nBank:       ${r.bank}\nDesc:       ${r.desc}\nDate:       ${r.date}\nBalance:    ${fmt(r.balance)}\n${'='.repeat(40)}\nHeritage Trust Bank – FDIC Insured\n`;
+  const blob=new Blob([content],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='HTB_Receipt_'+r.ref+'.txt'; a.click();
+  showToast('Receipt downloaded ✓');
+}
+
+// ══════════════════════════════════════
+// STATEMENT PRINT
+// ══════════════════════════════════════
+function generateStatement(){
+  const from=document.getElementById('stmtFrom').value;
+  const to=document.getElementById('stmtTo').value;
+  const type=document.getElementById('stmtType').value;
+  if(!from||!to){showToast('Select date range','error');return;}
+  if(from>to){showToast('From date must be before To date','error');return;}
+  const fd=new Date(from+'T00:00:00'), td=new Date(to+'T23:59:59');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function parseDate(s){
+    const p=s.split(', ')[0]; // "Jan 5, 2024"
+    const parts=p.split(' ');
+    const m=months.indexOf(parts[0]);
+    const day=parseInt(parts[1]);
+    const yr=parseInt(parts[2]);
+    return new Date(yr,m,day);
+  }
+  let filtered=transactions.filter(tx=>{
+    const d=parseDate(tx.date);
+    return d>=fd&&d<=td&&(type==='all'||(type==='credit'&&tx.type==='credit')||(type==='debit'&&tx.type==='debit'));
+  });
+  let totalC=0,totalD=0;
+  filtered.forEach(t=>{if(t.type==='credit')totalC+=t.amt;else totalD+=t.amt;});
+  const net=totalC-totalD;
+  document.getElementById('stmtDateRange').textContent=new Date(from).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' – '+new Date(to).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('stmtTotalC').textContent='+'+fmt(totalC);
+  document.getElementById('stmtTotalD').textContent='-'+fmt(totalD);
+  const netEl=document.getElementById('stmtNet');
+  netEl.textContent=(net>=0?'+':'')+fmt(Math.abs(net));
+  netEl.style.color=net>=0?'var(--ga)':'#ff6b6b';
+  const html=filtered.length===0?'<div style="padding:20px;text-align:center;color:var(--tm)">No transactions found for selected period.</div>':
+    filtered.map(tx=>`<div class="txi"><div class="txav">${tx.icon}</div><div class="txinfo"><h4>${tx.name}</h4><span>${tx.desc} · ${tx.date}</span></div><div class="txamt ${tx.type}">${tx.type==='credit'?'+':'-'}${fmt(tx.amt)}</div></div>`).join('');
+  document.getElementById('stmtTxOut').innerHTML=html;
+  document.getElementById('stmtResult').style.display='block';
+  document.getElementById('stmtResult').scrollIntoView({behavior:'smooth'});
+}
+function printStatement(){
+  const from=document.getElementById('stmtFrom').value||'';
+  const to=document.getElementById('stmtTo').value||'';
+  window.print();
+}
+
+// ══════════════════════════════════════
+// CHANGE PASSWORD
+// ══════════════════════════════════════
+function pwStrength(v){
+  const bar=document.getElementById('pwBar'),fill=document.getElementById('pwFill'),lbl=document.getElementById('pwLbl');
+  if(!v){bar.style.display='none';return;}bar.style.display='block';
+  let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^a-zA-Z0-9]/.test(v))s++;
+  fill.style.width=(s/5*100)+'%';
+  const c=['#e74c3c','#e74c3c','#f39c12','#2ecc71','#22c97a'];
+  const n=['','Weak','Fair','Strong','Strong','Very Strong'];
+  fill.style.background=c[s]||c[4];lbl.textContent=n[s];lbl.style.color=c[s]||c[4];
+}
+function doChangePw(){
+  const cur=document.getElementById('cpCur').value;
+  const nw=document.getElementById('cpNew').value;
+  const cnf=document.getElementById('cpConf').value;
+  if(!cur||!nw||!cnf){showToast('Fill all fields','error');return;}
+  if(cur!==currentPw){showToast('Current password incorrect','error');return;}
+  if(nw.length<8){showToast('Min 8 characters','error');return;}
+  if(!/[0-9]/.test(nw)){showToast('Include at least one number','error');return;}
+  if(!/[^a-zA-Z0-9]/.test(nw)){showToast('Include a special character','error');return;}
+  if(nw!==cnf){showToast('Passwords do not match','error');return;}
+  currentPw=nw;
+  ['cpCur','cpNew','cpConf'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pwBar').style.display='none';
+  closeModal('changePwModal'); showToast('Password updated ✓');
+}
+
+// ══════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════
+function renderProfileView(){
+  const p=profile;
+  const s=id=>{const e=document.getElementById(id);if(e)e.textContent=arguments[1];};
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('pvName',p.full);set('pvFull',p.full);set('pvEmail',p.email);set('pvPhone',p.phone);
+  const d=new Date(p.dob+'T00:00:00');
+  set('pvDob',d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}));
+  set('pvAddr',p.addr);set('pvCity',p.city+', '+p.state+' '+p.zip);set('pvCountry',p.country);
+  const sn=document.getElementById('settingsName');if(sn)sn.textContent=p.full;
+}
+function showProfEdit(){
+  const p=profile;
+  ['Full','Email','Phone','Dob','Addr','City','State','Zip','Country'].forEach(k=>{
+    const e=document.getElementById('pe'+k);
+    if(e)e.value=p[k.toLowerCase()]||'';
+  });
+  document.getElementById('peDob').value=p.dob;
+  document.getElementById('profView').style.display='none';
+  document.getElementById('profEdit').style.display='block';
+}
+function hideProfEdit(){
+  document.getElementById('profView').style.display='block';
+  document.getElementById('profEdit').style.display='none';
+}
+function saveProfile(){
+  const fn=document.getElementById('peFull').value.trim();
+  if(!fn){showToast('Name required','error');return;}
+  profile.full=fn; profile.email=document.getElementById('peEmail').value.trim();
+  profile.phone=document.getElementById('pePhone').value.trim();
+  profile.dob=document.getElementById('peDob').value;
+  profile.addr=document.getElementById('peAddr').value.trim();
+  profile.city=document.getElementById('peCity').value.trim();
+  profile.state=document.getElementById('peState').value.trim();
+  profile.zip=document.getElementById('peZip').value.trim();
+  profile.country=document.getElementById('peCountry').value.trim();
+  hideProfEdit(); renderProfileView(); showToast('Profile updated ✓');
+}
+
+// ══════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('loginScreen').classList.contains('active'))doLogin();
+});
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+(function(){
+  renderTx();
+  updateBal();
+  renderProfileView();
+  // Set default statement date range
+  try {
+    const today = new Date();
+    const monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+    const pad = d => d.toISOString().split('T')[0];
+    const fromEl = document.getElementById('stmtFrom');
+    const toEl = document.getElementById('stmtTo');
+    if(fromEl) fromEl.value = pad(monthAgo);
+    if(toEl) toEl.value = pad(today);
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
